@@ -1,4 +1,4 @@
-# Canonical CI config for hanzoai/kube (Hanzo Kubernetes).
+# Canonical CI config for hanzoai/k8s (Hanzo Kubernetes).
 # Read by hanzoai/ci and platform.hanzo.ai on cluster BuildKit runners (hanzo-build).
 # Builds rebranded hanzo-kube (PROGRAM=hanzo-kube) for linux/amd64 and linux/arm64.
 
@@ -6,7 +6,7 @@ images:
   - name: kube
     context: .
     dockerfile: hanzo/Dockerfile
-    repo: ghcr.io/hanzoai/kube
+    repo: ghcr.io/hanzoai/k8s
     platforms: [linux/amd64, linux/arm64]
 
 test:

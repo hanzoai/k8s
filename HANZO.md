@@ -1,4 +1,4 @@
-# Hanzo Kubernetes (`hanzoai/kube`)
+# Hanzo Kubernetes (`hanzoai/k8s`)
 
 **Hanzo Kubernetes (`hanzo-kube`)** is Hanzo AI's downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) (Apache-2.0), pre-configured for:
 
@@ -17,7 +17,7 @@ All Hanzo customization lives cleanly under [`hanzo/`](hanzo/) and [`hanzo.yml`]
 | [`hanzo/manifests/hanzo-ingress.yaml`](hanzo/manifests/hanzo-ingress.yaml) | Auto-deployed `ghcr.io/hanzoai/ingress` replacing Traefik as the default `IngressClass` (`ingress`). |
 | [`hanzo/install.sh`](hanzo/install.sh) | Installs and launches `hanzo-kube` on bare-metal Linux (systemd) or inside `hanzoai/vm` microVMs (`--mode=microvm`). |
 | [`hanzo/build.sh`](hanzo/build.sh) | Builds rebranded `hanzo-kube` (`PROGRAM=hanzo-kube`, `linux/amd64`, `linux/arm64`) via Go `-ldflags` or BuildKit (`hanzo/Dockerfile`). |
-| [`hanzo.yml`](hanzo.yml) | Native Hanzo CI (`hanzo-build`) pipeline publishing `ghcr.io/hanzoai/kube` multi-arch images. |
+| [`hanzo.yml`](hanzo.yml) | Native Hanzo CI (`hanzo-build`) pipeline publishing `ghcr.io/hanzoai/k8s` multi-arch images. |
 
 ## Quick Start
 

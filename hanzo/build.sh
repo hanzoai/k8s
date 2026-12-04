@@ -10,7 +10,7 @@
 # Environment:
 #   PROGRAM         Binary and distribution name (default: hanzo-kube)
 #   PLATFORMS       BuildKit platforms (default: linux/amd64,linux/arm64)
-#   REPO            OCI image repository (default: ghcr.io/hanzoai/kube)
+#   REPO            OCI image repository (default: ghcr.io/hanzoai/k8s)
 #   TAG             Image tag (default: computed from git/k8s version)
 #   GOOS / GOARCH   Target OS/arch for --local mode (default: linux/amd64)
 
@@ -22,7 +22,7 @@ cd "$ROOT_DIR"
 PROGRAM="${PROGRAM:-hanzo-kube}"
 PROGRAM_UPPER="${PROGRAM_UPPER:-$(printf '%s' "$PROGRAM" | tr '[:lower:]-' '[:upper:]_')}"
 PLATFORMS="${PLATFORMS:-linux/amd64,linux/arm64}"
-REPO="${REPO:-ghcr.io/hanzoai/kube}"
+REPO="${REPO:-ghcr.io/hanzoai/k8s}"
 BUILD_MODE="${BUILD_MODE:-buildx}"
 PUSH="${PUSH:-0}"
 

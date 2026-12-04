@@ -11,7 +11,7 @@
 # Options:
 #   --mode=auto|baremetal|microvm   Target runtime mode (default: auto)
 #   --role=server|agent             Node role (default: server)
-#   --version=<tag>                 Release tag to download from github.com/hanzoai/kube
+#   --version=<tag>                 Release tag to download from github.com/hanzoai/k8s
 #   --bin=<path>                    Use an existing local hanzo-kube binary instead of downloading
 #   --data-dir=<path>               Data directory (default: /var/lib/hanzo/kube)
 #   --config-dir=<path>             Config directory (default: /etc/hanzo/kube)
@@ -108,9 +108,9 @@ install_binary() {
     else
         local url
         if [[ "$VERSION" == "latest" ]]; then
-            url="https://github.com/hanzoai/kube/releases/latest/download/${PROGRAM}-linux-${arch}"
+            url="https://github.com/hanzoai/k8s/releases/latest/download/${PROGRAM}-linux-${arch}"
         else
-            url="https://github.com/hanzoai/kube/releases/download/${VERSION}/${PROGRAM}-linux-${arch}"
+            url="https://github.com/hanzoai/k8s/releases/download/${VERSION}/${PROGRAM}-linux-${arch}"
         fi
         tmp="$(mktemp)"
         trap 'rm -f "$tmp"' RETURN
@@ -199,7 +199,7 @@ install_systemd_unit() {
     cat >"$unit_path" <<EOF
 [Unit]
 Description=Hanzo Kubernetes (${ROLE})
-Documentation=https://github.com/hanzoai/kube
+Documentation=https://github.com/hanzoai/k8s
 Wants=network-online.target
 After=network-online.target
 

@@ -1,4 +1,4 @@
-> **Hanzo Kubernetes (`hanzoai/kube`)** — lightweight Kubernetes distribution for Hanzo microVMs (`hanzoai/vm`) and HA edge clusters (`hanzo-ingress`, `hanzoai/sql`, `hanzoai/operator`), built as a clean, upstream-mergeable downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) under the [Apache License 2.0](LICENSE). See **[HANZO.md](HANZO.md)** for Hanzo defaults, manifests, installation, and CI build instructions.
+> **Hanzo Kubernetes (`hanzoai/k8s`)** — lightweight Kubernetes distribution for Hanzo microVMs (`hanzoai/vm`) and HA edge clusters (`hanzo-ingress`, `hanzoai/sql`, `hanzoai/operator`), built as a clean, upstream-mergeable downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) under the [Apache License 2.0](LICENSE). See **[HANZO.md](HANZO.md)** for Hanzo defaults, manifests, installation, and CI build instructions.
 
 ---
 

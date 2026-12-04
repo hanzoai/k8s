@@ -1,6 +1,6 @@
 # Hanzo Kubernetes (hanzo-kube) default server configuration.
 # Installed to /etc/hanzo/kube/config.yaml by hanzo/install.sh.
-# Reference: https://github.com/hanzoai/kube/blob/main/HANZO.md
+# Reference: https://github.com/hanzoai/k8s/blob/main/HANZO.md
 
 # Replace bundled Traefik and klipper servicelb with hanzo-ingress
 # (auto-deployed from server/manifests/hanzo-ingress.yaml).
