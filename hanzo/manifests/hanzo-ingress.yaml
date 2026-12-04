@@ -98,7 +98,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: ingress
-          image: ghcr.io/hanzoai/ingress:1.10.13@sha256:b178f2fd948d96905b5e548f478a8369ffc2731745b306a3c5996ce03d557eb5
+          image: ghcr.io/hanzoai/ingress:1.10.21@sha256:1a521cca7917ee654bb35168b67031f11aa17a707b0290c57b882ea7f552a2f9
           imagePullPolicy: IfNotPresent
           args:
             - --providers.kubernetesingress=true
