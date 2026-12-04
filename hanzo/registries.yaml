@@ -1,0 +1,33 @@
+# Hanzo Kubernetes containerd registry mirrors.
+# Installed to /etc/hanzo/kube/registries.yaml by hanzo/install.sh.
+#
+# Priority order:
+#   1. oci.hanzo.ai (Hanzo fleet OCI registry)
+#   2. ghcr.io (GitHub Container Registry upstream/public mirrors)
+#
+# Private registry credentials should be injected at runtime from Hanzo KMS
+# rather than stored in this file.
+
+mirrors:
+  "oci.hanzo.ai":
+    endpoint:
+      - "https://oci.hanzo.ai"
+  "registry.hanzo.ai":
+    endpoint:
+      - "https://oci.hanzo.ai"
+  "ghcr.io":
+    endpoint:
+      - "https://oci.hanzo.ai"
+      - "https://ghcr.io"
+  "docker.io":
+    endpoint:
+      - "https://oci.hanzo.ai"
+      - "https://registry-1.docker.io"
+
+configs:
+  "oci.hanzo.ai":
+    tls:
+      insecure_skip_verify: false
+  "ghcr.io":
+    tls:
+      insecure_skip_verify: false

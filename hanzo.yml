@@ -1,0 +1,24 @@
+# Canonical CI config for hanzoai/kube (Hanzo Kubernetes).
+# Read by hanzoai/ci and platform.hanzo.ai on cluster BuildKit runners (hanzo-build).
+# Builds rebranded hanzo-kube (PROGRAM=hanzo-kube) for linux/amd64 and linux/arm64.
+
+images:
+  - name: kube
+    context: .
+    dockerfile: hanzo/Dockerfile
+    repo: ghcr.io/hanzoai/kube
+    platforms: [linux/amd64, linux/arm64]
+
+test:
+  - name: overlay-validate
+    run: |
+      bash -n hanzo/install.sh hanzo/build.sh
+      python3 -c '
+      import glob, yaml
+      files = ["hanzo.yml", "hanzo/config.yaml", "hanzo/registries.yaml"] + sorted(glob.glob("hanzo/manifests/*.yaml"))
+      for path in files:
+          with open(path) as f:
+              docs = list(yaml.safe_load_all(f))
+          assert docs, f"empty YAML: {path}"
+      print(f"Validated {len(files)} YAML files")
+      '

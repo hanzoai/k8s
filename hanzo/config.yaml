@@ -1,0 +1,45 @@
+# Hanzo Kubernetes (hanzo-kube) default server configuration.
+# Installed to /etc/hanzo/kube/config.yaml by hanzo/install.sh.
+# Reference: https://github.com/hanzoai/kube/blob/main/HANZO.md
+
+# Replace bundled Traefik and klipper servicelb with hanzo-ingress
+# (auto-deployed from server/manifests/hanzo-ingress.yaml).
+disable:
+  - traefik
+  - servicelb
+
+# Restrict generated kubeconfig permissions to owner read/write only.
+write-kubeconfig-mode: "0600"
+
+# Data directory (auto-deployed manifests live under ${data-dir}/server/manifests).
+data-dir: "/var/lib/hanzo/kube"
+
+# Containerd registry mirrors (oci.hanzo.ai and ghcr.io).
+private-registry: "/etc/hanzo/kube/registries.yaml"
+
+# Datastore configuration:
+#
+# 1. Single-node microVM default (hanzoai/vm + hanzod /v1/cluster):
+#    Leave datastore-endpoint unset to use the embedded SQLite backend.
+#
+# 2. High-Availability edge cluster (bare-metal / van / evo / spark):
+#    Point Kine at native hanzoai/sql over PostgreSQL wire protocol (or ZAP proxy).
+#    Pass credentials via HANZO_KUBE_DATASTORE_ENDPOINT or an environment file
+#    managed by Hanzo KMS — never commit credentials into this file.
+#
+# datastore-endpoint: "postgres://hanzo_kube:<kms-secret>@sql.hanzo.internal:5432/hanzo_kube?sslmode=require"
+# datastore-cafile: "/etc/hanzo/kube/tls/sql-ca.crt"
+# datastore-certfile: "/etc/hanzo/kube/tls/sql-client.crt"
+# datastore-keyfile: "/etc/hanzo/kube/tls/sql-client.key"
+
+# Unified Hanzo IAM OIDC authentication for kube-apiserver.
+# Uncomment to authenticate kubectl and platform workloads against https://hanzo.ai
+# (OIDC discovery at https://hanzo.ai/.well-known/openid-configuration).
+#
+# kube-apiserver-arg:
+#   - "oidc-issuer-url=https://hanzo.ai"
+#   - "oidc-client-id=hanzo-kube"
+#   - "oidc-username-claim=sub"
+#   - "oidc-username-prefix=hanzo:"
+#   - "oidc-groups-claim=groups"
+#   - "oidc-groups-prefix=hanzo:"

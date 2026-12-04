@@ -1,3 +1,7 @@
+> **Hanzo Kubernetes (`hanzoai/kube`)** — lightweight Kubernetes distribution for Hanzo microVMs (`hanzoai/vm`) and HA edge clusters (`hanzo-ingress`, `hanzoai/sql`, `hanzoai/operator`), built as a clean, upstream-mergeable downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) under the [Apache License 2.0](LICENSE). See **[HANZO.md](HANZO.md)** for Hanzo defaults, manifests, installation, and CI build instructions.
+
+---
+
 K3s - Lightweight Kubernetes
 ===============================================
 [![FOSSA Status](https://app.fossa.com/api/projects/custom%2B25850%2Fgithub.com%2Fk3s-io%2Fk3s.svg?type=shield)](https://app.fossa.com/projects/custom%2B25850%2Fgithub.com%2Fk3s-io%2Fk3s?ref=badge_shield)
