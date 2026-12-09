@@ -61,3 +61,7 @@ git merge upstream/main
 ## License & Attribution
 
 Hanzo Kubernetes is a downstream distribution of [K3s](https://github.com/k3s-io/k3s), a [Cloud Native Computing Foundation (CNCF)](https://www.cncf.io/) project licensed under the [Apache License 2.0](LICENSE). Upstream copyright, licensing, and attribution are preserved in full.
+
+## Hanzo Consensus architecture
+
+Bootstrap independent durable Quasar-backed Hanzo Consensus before dependent Kubernetes services, exposing Kine as the etcd-compatible adapter. Existing SQL-backed deployments remain supported during migration; avoid circular dependencies. Local 3-voter 2/3 CFT and 7-voter 5/7 BFT are distinct profiles. See [HIP-0125](https://github.com/hanzoai/hips/blob/main/HIPs/hip-0125-consensus-plugin-placement-platform.md). This is the target integration contract, not a claim of shipped implementation.
