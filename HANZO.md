@@ -62,6 +62,6 @@ git merge upstream/main
 
 Hanzo Kubernetes is a downstream distribution of [K3s](https://github.com/k3s-io/k3s), a [Cloud Native Computing Foundation (CNCF)](https://www.cncf.io/) project licensed under the [Apache License 2.0](LICENSE). Upstream copyright, licensing, and attribution are preserved in full.
 
-## Hanzo Consensus architecture
+## Hanzo HA & Quasar Consensus architecture
 
-Bootstrap independent durable Quasar-backed Hanzo Consensus before dependent Kubernetes services, exposing Kine as the etcd-compatible adapter. Existing SQL-backed deployments remain supported during migration; avoid circular dependencies. Local 3-voter 2/3 CFT and 7-voter 5/7 BFT are distinct profiles. See [HIP-0125](https://github.com/hanzoai/hips/blob/main/HIPs/hip-0125-consensus-plugin-placement-platform.md). This is the target integration contract, not a claim of shipped implementation.
+Bootstrap independent durable native Quasar coordination through Hanzo HA (`hanzoai/ha`, `github.com/luxfi/consensus/protocol/quasar`) before dependent Kubernetes services, retaining `hanzoai/kine` as the Kubernetes etcd-compatible adapter. Rendezvous hashing in `hanzoai/ha` proposes placement preferences only; Quasar/Kine coordination provides fenced writer ownership across cloud, network/ingress (`hanzoai/ingress`, retiring and absorbing `hanzo-ha-proxy`), data planes, and blockchain workloads. Existing SQL-backed deployments remain supported during migration; avoid circular dependencies. The live 3-node 2/3 CFT quorum profile is distinct from HIP-0125's 7-voter 5/7 BFT finality target. See [HIP-0125](https://github.com/hanzoai/hips/blob/main/HIPs/hip-0125-consensus-plugin-placement-platform.md). This is the target integration contract, not a claim of shipped implementation.
