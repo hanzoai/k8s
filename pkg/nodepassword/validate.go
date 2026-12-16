@@ -136,7 +136,7 @@ func verifyLocalPassword(ctx context.Context, control *config.Control, mu *sync.
 	if control.Rootless {
 		nodePasswordRoot = filepath.Join(path.Dir(control.DataDir), "agent")
 	}
-	nodeConfigPath := filepath.Join(nodePasswordRoot, "etc", "rancher", "node")
+	nodeConfigPath := filepath.Join(nodePasswordRoot, "etc", "hanzo", "node")
 	nodePasswordFile := filepath.Join(nodeConfigPath, "password")
 
 	passBytes, err := os.ReadFile(nodePasswordFile)

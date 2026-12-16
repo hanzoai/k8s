@@ -3,10 +3,27 @@ package configfilearg
 import (
 	"os"
 	"reflect"
+	"strings"
 	"testing"
+
+	"github.com/k3s-io/k3s/pkg/version"
 )
 
+func Test_DefaultParserHanzoConfigPath(t *testing.T) {
+	want := "/etc/hanzo/" + version.Program + "/config.yaml"
+	if DefaultParser.DefaultConfig != want {
+		t.Fatalf("DefaultParser.DefaultConfig = %q, want %q", DefaultParser.DefaultConfig, want)
+	}
+	if strings.Contains(DefaultParser.DefaultConfig, "rancher") {
+		t.Fatalf("DefaultParser.DefaultConfig contains legacy rancher path: %q", DefaultParser.DefaultConfig)
+	}
+}
+
 func Test_UnitMustParse(t *testing.T) {
+	origDefaultConfig := DefaultParser.DefaultConfig
+	t.Cleanup(func() {
+		DefaultParser.DefaultConfig = origDefaultConfig
+	})
 	tests := []struct {
 		name   string
 		args   []string

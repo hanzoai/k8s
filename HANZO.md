@@ -1,21 +1,36 @@
 # Hanzo Kubernetes (`hanzoai/k8s`)
 
-**Hanzo Kubernetes (`hanzo-kube`)** is Hanzo AI's downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) (Apache-2.0), pre-configured for:
+**Hanzo Kubernetes (`hanzo-kube`)** is Hanzo AI's downstream distribution of [CNCF K3s](https://github.com/k3s-io/k3s) (Apache-2.0), pre-configured with native Hanzo paths (`/etc/hanzo/kube`, `/var/lib/hanzo/kube`), native Hanzo IAM OIDC (`https://hanzo.id`), and production defaults for:
 
 - **Hanzo microVMs (`hanzoai/vm`)** — single-node embedded SQLite clusters orchestrated by `hanzod` (`/v1/cluster`).
-- **HA Edge & Bare-Metal Clusters** — multi-node control planes on Linux hosts (`van`, `evo`, `spark`) backed by native **`hanzoai/sql`** (PostgreSQL wire protocol / ZAP).
+- **HA Edge & Bare-Metal Clusters** — multi-node control planes on Linux hosts (`spark`, `halo`) backed by native **`hanzoai/sql`** (PostgreSQL wire protocol / ZAP).
 
-All Hanzo customization lives cleanly under [`hanzo/`](hanzo/) and [`hanzo.yml`](hanzo.yml) so upstream Kubernetes and K3s security releases merge without conflicts.
+## Native Paths & IAM Defaults
+
+All compiled binary defaults use `/etc/hanzo` and `/var/lib/hanzo` (no `/etc/rancher` or `/var/lib/rancher` paths):
+
+| Purpose | Binary Default (`PROGRAM=<prog>`) | Installed `hanzo/config.yaml` Path |
+| --- | --- | --- |
+| Data directory (root) | `/var/lib/hanzo/<prog>` | `/var/lib/hanzo/kube` |
+| Data directory (non-root) | `${HOME}/.hanzo/<prog>` | — |
+| Config file | `/etc/hanzo/<prog>/config.yaml` | `/etc/hanzo/kube/config.yaml` |
+| Registry mirrors | `/etc/hanzo/<prog>/registries.yaml` | `/etc/hanzo/kube/registries.yaml` |
+| Admin kubeconfig (`0600`) | `/etc/hanzo/<prog>/<prog>.yaml` | `/etc/hanzo/kube/kubeconfig.yaml` |
+| Credential provider | `/var/lib/hanzo/credentialprovider/{bin,config.yaml}` | — |
+| Node password state | `/etc/hanzo/node` | `/etc/hanzo/node` |
+
+**Hanzo IAM OIDC** is enabled by default in [`hanzo/config.yaml`](hanzo/config.yaml) against `https://hanzo.id` (`client-id=hanzo-kube`, `sub`/`groups` prefixed with `hanzo:`). [`hanzo/manifests/hanzo-iam-rbac.yaml`](hanzo/manifests/hanzo-iam-rbac.yaml) binds the IAM-validated SuperAdmin group (`hanzo:admin`, corresponding to `owner == "admin"`) to `cluster-admin` with zero static tokens and zero bespoke auth.
 
 ## Native Defaults Overlay
 
 | File | Purpose |
 | --- | --- |
-| [`hanzo/config.yaml`](hanzo/config.yaml) | Disables `traefik` and `servicelb`, enforces `write-kubeconfig-mode: "0600"`, wires `oci.hanzo.ai` registry mirrors, and documents `https://hanzo.ai` OIDC and `hanzoai/sql` HA datastore flags. |
+| [`hanzo/config.yaml`](hanzo/config.yaml) | Disables `traefik` and `servicelb`, sets `write-kubeconfig: /etc/hanzo/kube/kubeconfig.yaml` (`0600`), `data-dir: /var/lib/hanzo/kube`, `private-registry: /etc/hanzo/kube/registries.yaml`, enables native `https://hanzo.id` OIDC by default, and documents `hanzoai/sql` HA datastore flags. |
 | [`hanzo/registries.yaml`](hanzo/registries.yaml) | Pre-configured containerd mirrors for `oci.hanzo.ai`, `ghcr.io`, and `docker.io`. |
+| [`hanzo/manifests/hanzo-iam-rbac.yaml`](hanzo/manifests/hanzo-iam-rbac.yaml) | Auto-deployed `ClusterRoleBinding` binding Hanzo IAM SuperAdmin group (`hanzo:admin`) to `cluster-admin`. |
 | [`hanzo/manifests/hanzo-operator.yaml`](hanzo/manifests/hanzo-operator.yaml) | Auto-deployed `ghcr.io/hanzoai/operator` in `hanzo-operator-system` (pinned digest, least-privilege RBAC, `Recreate` rollout strategy for leader election). |
 | [`hanzo/manifests/hanzo-ingress.yaml`](hanzo/manifests/hanzo-ingress.yaml) | Auto-deployed `ghcr.io/hanzoai/ingress` replacing Traefik as the default `IngressClass` (`ingress`). |
-| [`hanzo/install.sh`](hanzo/install.sh) | Installs and launches `hanzo-kube` on bare-metal Linux (systemd) or inside `hanzoai/vm` microVMs (`--mode=microvm`). |
+| [`hanzo/install.sh`](hanzo/install.sh) | Installs config, registries, kubeconfig, and auto-deploy manifests (including `hanzo-iam-rbac.yaml`) strictly under `/etc/hanzo/kube` and `/var/lib/hanzo/kube` for bare-metal Linux (systemd) or `hanzoai/vm` microVMs (`--mode=microvm`). |
 | [`hanzo/build.sh`](hanzo/build.sh) | Builds rebranded `hanzo-kube` (`PROGRAM=hanzo-kube`, `linux/amd64`, `linux/arm64`) via Go `-ldflags` or BuildKit (`hanzo/Dockerfile`). |
 | [`hanzo.yml`](hanzo.yml) | Native Hanzo CI (`hanzo-build`) pipeline publishing `ghcr.io/hanzoai/k8s` multi-arch images. |
 
@@ -50,7 +65,7 @@ GOOS=linux GOARCH=amd64 ./hanzo/build.sh --local
 
 ## Tracking Upstream K3s
 
-Upstream `k3s-io/k3s` Go source is untouched by design:
+Upstream `k3s-io/k3s` Go source carries only minimal path-default updates (`pkg/datadir`, `pkg/cli/cmds`, `pkg/configfilearg`, `pkg/rootless`, `pkg/agent/config`, `pkg/nodepassword`) moving `/etc/rancher` and `/var/lib/rancher` defaults to `/etc/hanzo` and `/var/lib/hanzo`; all other Hanzo customization lives under [`hanzo/`](hanzo/) and [`hanzo.yml`](hanzo.yml):
 
 ```bash
 git remote add upstream https://github.com/k3s-io/k3s.git 2>/dev/null || true

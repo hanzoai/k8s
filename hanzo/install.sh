@@ -2,7 +2,7 @@
 # Hanzo Kubernetes (hanzo-kube) installer and runtime launcher.
 #
 # Supports:
-#   - Bare-metal Linux clusters (systemd hosts such as van / evo / spark)
+#   - Bare-metal Linux clusters (systemd hosts such as spark / halo)
 #   - Hanzo microVMs (hanzoai/vm + hanzod /v1/cluster, embedded SQLite, no systemd required)
 #
 # Usage:
@@ -15,6 +15,7 @@
 #   --bin=<path>                    Use an existing local hanzo-kube binary instead of downloading
 #   --data-dir=<path>               Data directory (default: /var/lib/hanzo/kube)
 #   --config-dir=<path>             Config directory (default: /etc/hanzo/kube)
+#   --kubeconfig=<path>             Admin kubeconfig path (default: <config-dir>/kubeconfig.yaml)
 #   --datastore-endpoint=<dsn>      External hanzoai/sql DSN (or set HANZO_KUBE_DATASTORE_ENDPOINT)
 #   --server=<url>                  Control-plane URL for agents or joining HA servers
 #   --token-file=<path>             Cluster join token file (mode 0600)
@@ -33,6 +34,7 @@ LOCAL_BIN="${HANZO_KUBE_BIN:-}"
 BIN_DIR="${HANZO_KUBE_BIN_DIR:-/usr/local/bin}"
 CONFIG_DIR="${HANZO_KUBE_CONFIG_DIR:-/etc/hanzo/kube}"
 DATA_DIR="${HANZO_KUBE_DATA_DIR:-/var/lib/hanzo/kube}"
+KUBECONFIG_PATH="${HANZO_KUBE_KUBECONFIG:-}"
 DATASTORE_ENDPOINT="${HANZO_KUBE_DATASTORE_ENDPOINT:-}"
 SERVER_URL="${HANZO_KUBE_URL:-}"
 TOKEN_FILE="${HANZO_KUBE_TOKEN_FILE:-}"
@@ -40,7 +42,7 @@ NO_START=0
 EXTRA_ARGS=()
 
 usage() {
-    sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 log() {
@@ -60,6 +62,7 @@ while [[ $# -gt 0 ]]; do
         --bin=*) LOCAL_BIN="${1#*=}"; shift ;;
         --data-dir=*) DATA_DIR="${1#*=}"; shift ;;
         --config-dir=*) CONFIG_DIR="${1#*=}"; shift ;;
+        --kubeconfig=*) KUBECONFIG_PATH="${1#*=}"; shift ;;
         --datastore-endpoint=*) DATASTORE_ENDPOINT="${1#*=}"; shift ;;
         --server=*) SERVER_URL="${1#*=}"; shift ;;
         --token-file=*) TOKEN_FILE="${1#*=}"; shift ;;
@@ -145,11 +148,15 @@ stage_overlay() {
     fi
 
     if [[ "$ROLE" == "server" && -d "${SCRIPT_DIR}/manifests" ]]; then
+        local required_manifest
+        for required_manifest in hanzo-iam-rbac.yaml hanzo-ingress.yaml hanzo-operator.yaml; do
+            [[ -f "${SCRIPT_DIR}/manifests/${required_manifest}" ]] || die "missing bootstrap manifest: ${SCRIPT_DIR}/manifests/${required_manifest}"
+        done
         for f in "${SCRIPT_DIR}/manifests"/*.yaml; do
             [[ -f "$f" ]] || continue
             install -m 0644 "$f" "${manifest_dir}/$(basename "$f")"
         done
-        log "staged auto-deploy manifests into ${manifest_dir}"
+        log "staged auto-deploy manifests (including hanzo-iam-rbac.yaml) into ${manifest_dir}"
     fi
 }
 
@@ -161,7 +168,10 @@ build_runtime_args() {
         "--private-registry=${CONFIG_DIR}/registries.yaml"
     )
     if [[ "$ROLE" == "server" ]]; then
-        RUNTIME_ARGS+=("--write-kubeconfig-mode=0600")
+        RUNTIME_ARGS+=(
+            "--write-kubeconfig=${KUBECONFIG_PATH}"
+            "--write-kubeconfig-mode=0600"
+        )
         if [[ -n "$DATASTORE_ENDPOINT" ]]; then
             RUNTIME_ARGS+=("--datastore-endpoint=${DATASTORE_ENDPOINT}")
         fi
@@ -235,26 +245,25 @@ EOF
 
 run_microvm() {
     # MicroVM mode for hanzoai/vm + hanzod (/v1/cluster).
-    # Uses embedded SQLite by default and writes kubeconfig to ${DATA_DIR}/kubeconfig.yaml.
-    local kubeconfig="${DATA_DIR}/kubeconfig.yaml"
-    if [[ "$ROLE" == "server" ]]; then
-        RUNTIME_ARGS+=("--write-kubeconfig=${kubeconfig}")
-    fi
+    # Uses embedded SQLite by default and writes kubeconfig to ${KUBECONFIG_PATH} (/etc/hanzo/kube/kubeconfig.yaml).
     if [[ "$NO_START" -eq 1 ]]; then
         log "staged microvm configuration under ${CONFIG_DIR} and ${DATA_DIR} (--no-start)"
         return 0
     fi
-    log "launching ${PROGRAM} in microvm mode (role=${ROLE}, data-dir=${DATA_DIR})"
+    log "launching ${PROGRAM} in microvm mode (role=${ROLE}, data-dir=${DATA_DIR}, kubeconfig=${KUBECONFIG_PATH})"
     exec "${BIN_DIR}/${PROGRAM}" "${RUNTIME_ARGS[@]}"
 }
 
 main() {
     [[ "$(uname -s)" == "Linux" ]] || die "hanzo-kube requires Linux (detected: $(uname -s))"
     [[ "$ROLE" == "server" || "$ROLE" == "agent" ]] || die "invalid --role=${ROLE} (expected server or agent)"
+    if [[ -z "$KUBECONFIG_PATH" ]]; then
+        KUBECONFIG_PATH="${CONFIG_DIR}/kubeconfig.yaml"
+    fi
 
     local resolved_mode
     resolved_mode="$(detect_mode)"
-    log "mode=${resolved_mode} role=${ROLE} data-dir=${DATA_DIR}"
+    log "mode=${resolved_mode} role=${ROLE} config-dir=${CONFIG_DIR} data-dir=${DATA_DIR}"
 
     install_binary
     stage_overlay
